@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -6,6 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
 =======
   document.addEventListener('DOMContentLoaded', () => {
 >>>>>>> 95ac5ffb0315a9ed6cd0f9c4de4aedaaf1bc0d59
+=======
+document.addEventListener('DOMContentLoaded', () => {
+>>>>>>> parent of 5525f52 (arrumei o´requisito)
   const tabela = document.getElementById('tabelaCorpo');
   const txtMinutos = document.getElementById('totalMinutos');
   const txtLicoes = document.getElementById('totalLicoes');
@@ -18,11 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
 <<<<<<< HEAD
   // recupera usuario logado
   const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+<<<<<<< HEAD
     console.log("usuario logado--> ", usuarioLogado.id_usuario);
 =======
   // // recupera usuario logado
   // const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
 >>>>>>> 95ac5ffb0315a9ed6cd0f9c4de4aedaaf1bc0d59
+=======
+>>>>>>> parent of 5525f52 (arrumei o´requisito)
 
   // if (!usuarioLogado || !usuarioLogado.id_usuario) {
   //   alert('Por favor, faça login para acessar seu progresso.');
@@ -32,8 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // carregar dados do servidor
   async function carregarProgresso() {
-      console.log("entrou na função carregar progresso")
     try {
+<<<<<<< HEAD
 <<<<<<< HEAD
       const res = await axios.get(`${API}/progresso/${usuarioLogado.id_usuario}`);
       console.log("res: ", res);
@@ -41,10 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
 =======
       const res = await axios.get('http://127.0.0.1:3000/progresso');
 >>>>>>> 95ac5ffb0315a9ed6cd0f9c4de4aedaaf1bc0d59
+=======
+      const res = await axios.get(`${API}/api/progresso/${usuarioLogado.id_usuario}`);
+>>>>>>> parent of 5525f52 (arrumei o´requisito)
       renderizar(res.data);
       } catch (err) {
       console.error(err);
-      tabela.innerHTML = `<tr><td colspan="5" style="text-align:center;">Falha ao carregar dados do servidor.</td></tr>`; 
+      tabela.innerHTML = `<tr><td colspan="5" style="text-align:center;">Falha ao carregar dados do servidor.</td></tr>`;
     }
   }
 
@@ -87,8 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dados.forEach((item) => {
       const min = Number(item.minutos_praticados || 0);
       const lic = Number(item.licoes_concluidas || 0);
-      const dataBruta = item.data_registro ? new Date(item.data_registro).toISOString() : dataHoje;
-      const dataStr = dataBruta.split('T')[0];
+      const dataStr = item.data_registro ? item.data_registro.split('T')[0] : dataHoje;
 
       totalMin += min;
       totalLic += lic;
