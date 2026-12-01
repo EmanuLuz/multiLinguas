@@ -1,35 +1,117 @@
 // ===== Multi Línguas - Home =====
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  const API = 'http://localhost:3000';
 
+  // ===== 1. Recupera usuário logado (salvo pelo login.js) =====
+  const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+
+  if (!usuarioLogado || !usuarioLogado.id_usuario) {
+    alert('Por favor, faça login para continuar.');
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Preenche o nome e perfil na Home
+  const headerUserName = document.getElementById('headerUserName') || document.querySelector('.greeting .highlight');
+  const sidebarUserName = document.getElementById('sidebarUserName') || document.querySelector('.user-name');
+  const sidebarUserPerfil = document.getElementById('sidebarUserPerfil') || document.querySelector('.user-plan');
+
+  if (headerUserName) headerUserName.textContent = usuarioLogado.nome;
+  if (sidebarUserName) sidebarUserName.textContent = usuarioLogado.nome;
+  if (sidebarUserPerfil && usuarioLogado.tipo_perfil) {
+    sidebarUserPerfil.textContent = usuarioLogado.tipo_perfil.toUpperCase();
+  }
+
+  // ===== 2. Busca progresso real do MySQL para os cards da Home =====
+  try {
+    const res = await axios.get(`${API}/progresso/${usuarioLogado.id_usuario}`);
+    const dados = res.data || [];
+
+    let totalMin = 0;
+    let totalLic = 0;
+    const datasSet = new Set();
+    const dataHoje = new Date().toISOString().split('T')[0];
+
+    dados.forEach((item) => {
+      totalMin += Number(item.minutos_praticados || 0);
+      totalLic += Number(item.licoes_concluidas || 0);
+      const dataStr = item.data_registro ? String(item.data_registro).slice(0, 10) : dataHoje;
+      datasSet.add(dataStr);
+    });
+
+    const elMin = document.getElementById('homeTotalMinutos');
+    const elLic = document.getElementById('homeTotalLicoes');
+    if (elMin) elMin.textContent = `${totalMin} min`;
+    if (elLic) elLic.textContent = totalLic;
+
+    if (datasSet.size > 0) {
+      const ultimaData = Array.from(datasSet).sort().pop();
+      const minutosUltimaData = dados
+        .filter((item) => (item.data_registro ? String(item.data_registro).slice(0, 10) : dataHoje) === ultimaData)
+        .reduce((acc, item) => acc + Number(item.minutos_praticados || 0), 0);
+
+      const pct = Math.min(Math.round((minutosUltimaData / 20) * 100), 100);
+      const elPct = document.getElementById('homeMetaPct');
+      const elBarra = document.getElementById('homeMetaBarra');
+      if (elPct) elPct.textContent = `${pct}%`;
+      if (elBarra) elBarra.style.width = `${pct}%`;
+    }
+  } catch (err) {
+    console.error('Erro ao carregar resumo do progresso na Home:', err);
+  }
+
+  // ===== 3. Botão de Sair =====
+  const btnSair = document.getElementById('btnSair');
+  if (btnSair) {
+    btnSair.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = 'login.html';
+    });
+  }
+
+  // ===== 4. Menu mobile e Navegação =====
   const menuToggle = document.getElementById('menuToggle');
   const navMobile = document.getElementById('navMobile');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const cards = document.querySelectorAll('.card');
+  const navLinks = document.querySelectorAll('.nav-link, .nav-menu a[data-tab]');
+  const cards = document.querySelectorAll('.card[data-tab], .action-btn[data-tab]');
   const toast = document.getElementById('toast');
 
-  // ===== Menu mobile =====
-  menuToggle.addEventListener('click', () => {
-    navMobile.classList.toggle('open');
-    menuToggle.innerHTML = navMobile.classList.contains('open')
-      ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-  });
+  if (menuToggle && navMobile) {
+    menuToggle.addEventListener('click', () => {
+      navMobile.classList.toggle('open');
+      menuToggle.innerHTML = navMobile.classList.contains('open')
+        ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+        : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    });
+  }
 
-  // ===== Navegação =====
   function ativarAba(tab) {
+    if (!tab) return;
+
     navLinks.forEach(link => {
       link.classList.toggle('active', link.dataset.tab === tab);
     });
 
-    navMobile.classList.remove('open');
-    menuToggle.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    if (navMobile && menuToggle) {
+      navMobile.classList.remove('open');
+      menuToggle.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    }
+
+    const rotas = {
+      home: 'home.html',
+      dicionario: 'vocabulario.html',
+      vocabulario: 'vocabulario.html',
+      progresso: 'progresso.html'
+    };
 
     const mensagens = {
       home: '🏠 Você já está na página inicial!',
       traducao: '🔤 Abrindo Tradução em Tempo Real...',
       chat: '💬 Abrindo Chat com Tradução...',
-      dicionario: '📖 Abrindo Meu Dicionário...',
+      dicionario: '📖 Abrindo Meu Vocabulário...',
+      vocabulario: '📖 Abrindo Meu Vocabulário...',
       progresso: '📊 Abrindo Meu Progresso...',
       relatorios: '📋 Abrindo Relatórios Escolares...',
       vip: '⭐ Abrindo Planos VIP...'
@@ -37,14 +119,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     mostrarToast(mensagens[tab] || 'Navegando...');
 
-    // Redirecionamento real:
-    // window.location.href = `/${tab}.html`;
+    if (rotas[tab] && tab !== 'home') {
+      setTimeout(() => {
+        window.location.href = rotas[tab];
+      }, 400);
+    }
   }
 
   navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
-      e.preventDefault();
-      ativarAba(link.dataset.tab);
+      if (link.dataset.tab) {
+        e.preventDefault();
+        ativarAba(link.dataset.tab);
+      }
     });
   });
 
@@ -54,32 +141,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ===== Botões =====
-  document.getElementById('btnComecar').addEventListener('click', () => {
-    mostrarToast('🚀 Vamos começar! Faça sua pré-avaliação.');
-    // window.location.href = '/pre-avaliacao.html';
-  });
+  // ===== 5. Botões opcionais =====
+  const btnComecar = document.getElementById('btnComecar');
+  if (btnComecar) {
+    btnComecar.addEventListener('click', () => {
+      mostrarToast('🚀 Vamos começar! Faça sua pré-avaliação.');
+    });
+  }
 
-  document.getElementById('btnSaibaMais').addEventListener('click', () => {
-    document.querySelector('.quick-access').scrollIntoView({ behavior: 'smooth' });
-    mostrarToast('📚 Conheça nossos recursos!');
-  });
+  const btnSaibaMais = document.getElementById('btnSaibaMais');
+  if (btnSaibaMais) {
+    btnSaibaMais.addEventListener('click', () => {
+      const quick = document.querySelector('.quick-access') || document.querySelector('.quick-actions');
+      if (quick) quick.scrollIntoView({ behavior: 'smooth' });
+      mostrarToast('📚 Conheça nossos recursos!');
+    });
+  }
 
-  document.getElementById('btnContinuar').addEventListener('click', () => {
-    mostrarToast('📖 Retomando seus estudos...');
-    // window.location.href = '/modulo.html';
-  });
+  const btnContinuar = document.getElementById('btnContinuar');
+  if (btnContinuar) {
+    btnContinuar.addEventListener('click', () => {
+      mostrarToast('📖 Retomando seus estudos...');
+      setTimeout(() => window.location.href = 'progresso.html', 400);
+    });
+  }
 
-  document.getElementById('btnVip').addEventListener('click', () => ativarAba('vip'));
+  const btnVip = document.getElementById('btnVip');
+  if (btnVip) btnVip.addEventListener('click', () => ativarAba('vip'));
 
-  document.getElementById('btnProfile').addEventListener('click', () => {
-    mostrarToast('👤 Abrindo seu perfil...');
-    // window.location.href = '/perfil.html';
-  });
+  const btnProfile = document.getElementById('btnProfile');
+  if (btnProfile) {
+    btnProfile.addEventListener('click', () => {
+      mostrarToast('👤 Abrindo seu perfil...');
+    });
+  }
 
-  // ===== Toast =====
+  // ===== 6. Toast =====
   let toastTimeout;
   function mostrarToast(mensagem) {
+    if (!toast) return;
     clearTimeout(toastTimeout);
     toast.textContent = mensagem;
     toast.classList.add('show');
@@ -89,15 +189,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 2500);
   }
 
-  // ===== ESC fecha menu =====
+  // ===== 7. ESC fecha menu =====
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && navMobile && menuToggle) {
       navMobile.classList.remove('open');
       menuToggle.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     }
   });
 
-  // ===== Animação de entrada =====
+  // ===== 8. Animação de entrada =====
+  const allCards = document.querySelectorAll('.card');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -108,11 +209,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-  cards.forEach((card, index) => {
+  allCards.forEach((card, index) => {
     card.style.opacity = '0';
     card.style.transform = 'translateY(20px)';
     card.style.transition = `opacity 0.5s ease ${index * 0.06}s, transform 0.5s ease ${index * 0.06}s, box-shadow 0.28s ease, border-color 0.28s ease`;
     observer.observe(card);
   });
-
 });

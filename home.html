@@ -17,17 +17,17 @@
         <span>Multi Línguas</span>
       </div>
       <nav class="nav-menu">
-        <a href="#" class="active"><i class="fas fa-home"></i> Home</a>
+        <a href="home.html" class="active"><i class="fas fa-home"></i> Home</a>
         <a href="#"><i class="fas fa-comments"></i> Chat</a>
-        <a href="#"><i class="fas fa-book-open"></i> Dicionário</a>
-        <a href="#"><i class="fas fa-chart-line"></i> Progresso</a>
-        <a href="#"><i class="fas fa-crown"></i> VIP</a>
+        <a href="vocabulario.html"><i class="fas fa-book-open"></i> Vocabulário</a>
+        <a href="progresso.html"><i class="fas fa-chart-line"></i> Progresso</a>
+        <a href="#" id="btnSair"><i class="fas fa-sign-out-alt"></i> Sair</a>
       </nav>
       <div class="user-badge">
         <i class="fas fa-user-circle"></i>
         <div>
-          <span class="user-name">Estudante</span>
-          <span class="user-plan">Plano Gratuito</span>
+          <span class="user-name" id="sidebarUserName">Estudante</span>
+          <span class="user-plan" id="sidebarUserPerfil">Aluno</span>
         </div>
       </div>
     </aside>
@@ -179,5 +179,11 @@
       </section>
     </main>
   </div>
+  <div id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
 </body>
 </html>

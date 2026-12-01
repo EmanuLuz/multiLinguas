@@ -128,5 +128,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // inicializacao
   carregarPreferenciasLeitura();
-  carregarPreferencias();
+  carregarVocabulario();
 });
