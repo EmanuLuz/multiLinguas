@@ -101,6 +101,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const rotas = {
       home: 'home.html',
+      chat: 'index.html',
+      traducao: 'index.html',
       dicionario: 'vocabulario.html',
       vocabulario: 'vocabulario.html',
       progresso: 'progresso.html'

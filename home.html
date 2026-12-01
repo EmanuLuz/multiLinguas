@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Multi Línguas | Home</title>
   <link rel="stylesheet" href="css/home.css">
-  <!-- Font Awesome for icons (v6 free) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
   <div class="app-wrapper">
-    <!-- SIDEBAR (opcional, mas mantém organização visual) -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="logo-area">
         <i class="fas fa-language"></i>
@@ -18,7 +17,7 @@
       </div>
       <nav class="nav-menu">
         <a href="home.html" class="active"><i class="fas fa-home"></i> Home</a>
-        <a href="#"><i class="fas fa-comments"></i> Chat</a>
+        <a href="index.html"><i class="fas fa-comments"></i> Chat / Tradutor</a>
         <a href="vocabulario.html"><i class="fas fa-book-open"></i> Vocabulário</a>
         <a href="progresso.html"><i class="fas fa-chart-line"></i> Progresso</a>
         <a href="#" id="btnSair"><i class="fas fa-sign-out-alt"></i> Sair</a>
@@ -37,23 +36,23 @@
       <!-- HEADER -->
       <header class="main-header">
         <div class="greeting">
-          <h1>Olá, <span class="highlight">Estudante</span> 👋</h1>
+          <h1>Olá, <span class="highlight" id="headerUserName">Estudante</span> 👋</h1>
           <p>Continue praticando e evoluindo no seu ritmo.</p>
         </div>
         <div class="header-actions">
-          <button class="btn-icon"><i class="fas fa-bell"></i><span class="badge">3</span></button>
-          <button class="btn-icon"><i class="fas fa-search"></i></button>
+          <button class="btn-icon" title="Notificações"><i class="fas fa-bell"></i><span class="badge">3</span></button>
+          <button class="btn-icon" title="Buscar"><i class="fas fa-search"></i></button>
         </div>
       </header>
 
-      <!-- CARDS DE RESUMO (BASEADOS NOS REQUISITOS) -->
+      <!-- CARDS DE RESUMO -->
       <section class="summary-cards">
         <div class="card stat-card">
           <div class="card-icon purple">
             <i class="fas fa-clock"></i>
           </div>
           <div class="card-info">
-            <span class="stat-value">12h</span>
+            <span class="stat-value" id="homeTotalMinutos">0 min</span>
             <span class="stat-label">Tempo de prática</span>
           </div>
         </div>
@@ -62,8 +61,8 @@
             <i class="fas fa-check-circle"></i>
           </div>
           <div class="card-info">
-            <span class="stat-value">8</span>
-            <span class="stat-label">Módulos concluídos</span>
+            <span class="stat-value" id="homeTotalLicoes">0</span>
+            <span class="stat-label">Lições concluídas</span>
           </div>
         </div>
         <div class="card stat-card">
@@ -86,26 +85,26 @@
         </div>
       </section>
 
-      <!-- AÇÕES RÁPIDAS (FUNCIONALIDADES PRINCIPAIS) -->
+      <!-- AÇÕES RÁPIDAS -->
       <section class="quick-actions">
         <h2><i class="fas fa-bolt"></i> Ações rápidas</h2>
         <div class="actions-grid">
-          <button class="action-btn">
+          <button class="action-btn" onclick="window.location.href='index.html'">
             <i class="fas fa-comment-dots"></i>
             <span>Novo chat</span>
             <small>Tradução em tempo real</small>
           </button>
-          <button class="action-btn">
+          <button class="action-btn" onclick="window.location.href='vocabulario.html'">
             <i class="fas fa-book"></i>
             <span>Meu dicionário</span>
             <small>Palavras personalizadas</small>
           </button>
-          <button class="action-btn">
-            <i class="fas fa-file-alt"></i>
-            <span>Relatórios</span>
+          <button class="action-btn" onclick="window.location.href='progresso.html'">
+            <i class="fas fa-chart-line"></i>
+            <span>Progresso</span>
             <small>Desempenho escolar</small>
           </button>
-          <button class="action-btn">
+          <button class="action-btn" id="btnVip">
             <i class="fas fa-gem"></i>
             <span>Seja VIP</span>
             <small>Traduções ilimitadas</small>
@@ -117,7 +116,7 @@
       <section class="vocab-recommendation">
         <div class="section-header">
           <h2><i class="fas fa-lightbulb"></i> Recomendado para você</h2>
-          <a href="#" class="see-all">Ver tudo <i class="fas fa-arrow-right"></i></a>
+          <a href="vocabulario.html" class="see-all">Ver tudo <i class="fas fa-arrow-right"></i></a>
         </div>
         <div class="vocab-list">
           <div class="vocab-item">
@@ -148,19 +147,19 @@
       <section class="progress-section">
         <div class="section-header">
           <h2><i class="fas fa-chart-simple"></i> Seu progresso</h2>
-          <a href="#" class="see-all">Detalhes <i class="fas fa-arrow-right"></i></a>
+          <a href="progresso.html" class="see-all">Detalhes <i class="fas fa-arrow-right"></i></a>
         </div>
         <div class="progress-cards">
           <div class="progress-card">
             <div class="progress-info">
-              <span>Módulo atual: Saudações</span>
-              <span class="percentage">75%</span>
+              <span>Meta diária de estudo (20 min)</span>
+              <span class="percentage" id="homeMetaPct">0%</span>
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" style="width: 75%;"></div>
+              <div class="progress-fill" id="homeMetaBarra" style="width: 0%;"></div>
             </div>
             <div class="progress-meta">
-              <span><i class="fas fa-calendar"></i> Próxima avaliação em 3 dias</span>
+              <span><i class="fas fa-calendar"></i> Acompanhe suas lições diárias</span>
             </div>
           </div>
           <div class="progress-card">
@@ -183,7 +182,5 @@
 
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <script src="js/home.js"></script>
-</body>
-</html>
 </body>
 </html>

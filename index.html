@@ -1,119 +1,123 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LinguaFlow · Traduza qualquer idioma</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <title>Tradução em Tempo Real - Multi Línguas</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-
-  <header class="navbar">
-    <a href="#" class="logo">
-      <span class="logo-mark"><i class="fas fa-language"></i></span>
-      <span class="logo-name">LinguaFlow</span>
-    </a>
-    <nav class="nav-links">
-      <a href="#">Tradutor</a>
-      <a href="#">Recursos</a>
-      <a href="#">Planos</a>
-      <a href="#">Escolas</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="btn-outline">Entrar</button>
-      <button class="btn-fill">Cadastrar</button>
-    </div>
-  </header>
-
-  <section class="hero">
-    <span class="hero-pill">
-      <span class="pill-dot"></span>
-      Tradução instantânea · 25 idiomas
-    </span>
-    <h1>Traduza <span class="grad">qualquer coisa</span><br>para qualquer idioma</h1>
-    <p>Escolha as línguas, digite e receba a tradução em tempo real.</p>
-  </section>
-
-  <main class="translator-wrap">
-    <div class="translator">
-
-      <div class="lang-bar">
-        <div class="lang-picker" id="sourcePicker">
-          <button class="lang-btn" id="sourceBtn" type="button">
-            <span class="flag" id="sourceFlag">🇧🇷</span>
-            <span class="lang-info">
-              <small>De</small>
-              <span class="lang-name" id="sourceName">Português</span>
-            </span>
-            <i class="fas fa-chevron-down"></i>
-          </button>
-          <ul class="lang-menu" id="sourceMenu"></ul>
-        </div>
-
-        <button class="swap-btn" id="swapBtn" title="Inverter idiomas" type="button">
-          <i class="fas fa-arrows-rotate"></i>
-        </button>
-
-        <div class="lang-picker" id="targetPicker">
-          <button class="lang-btn" id="targetBtn" type="button">
-            <span class="flag" id="targetFlag">🇺🇸</span>
-            <span class="lang-info">
-              <small>Para</small>
-              <span class="lang-name" id="targetName">Inglês</span>
-            </span>
-            <i class="fas fa-chevron-down"></i>
-          </button>
-          <ul class="lang-menu" id="targetMenu"></ul>
-        </div>
-      </div>
-
-      <div class="input-area">
-        <textarea id="sourceText" maxlength="1000" placeholder="Digite qualquer palavra ou frase...">Olá, como você está?</textarea>
-        <div class="input-tools">
-          <span class="counter"><span id="charCount">21</span> / 1000</span>
-          <button class="icon-btn" id="clearBtn" title="Limpar" type="button"><i class="fas fa-times"></i></button>
-          <button class="icon-btn" id="micBtn" title="Falar" type="button"><i class="fas fa-microphone"></i></button>
-        </div>
-      </div>
-
-      <div class="output-area" id="outputArea">
-        <div class="output-head">
-          <i class="fas fa-wand-magic-sparkles"></i>
-          <span>Tradução</span>
-          <button class="copy-btn" id="copyBtn" title="Copiar" type="button">
-            <i class="fas fa-copy"></i>
-          </button>
-        </div>
-        <p id="translatedText">Hello, how are you?</p>
-      </div>
-
-      <button class="translate-btn" id="translateBtn" type="button">
+  <div class="app-layout">
+    <!-- Barra Superior padronizada -->
+    <header class="top-bar">
+      <div class="logo">
         <i class="fas fa-language"></i>
-        Traduzir agora
-      </button>
+        <span>Multi Línguas</span>
+      </div>
+      <div class="top-actions" id="navActions">
+        <a href="home.html" class="btn-voltar">
+          <i class="fas fa-arrow-left"></i> Voltar ao Início
+        </a>
+      </div>
+    </header>
 
-    </div>
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+      <section class="welcome-header">
+        <h1>Tradução Multi-línguas em Tempo Real</h1>
+        <p>Processe a tradução instantânea de frases e conversas entre Inglês, Espanhol e outros idiomas.</p>
+      </section>
 
-    <p class="hint">
-      <i class="fas fa-lightbulb"></i>
-      Dica: pressione <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para traduzir rápido
-    </p>
-  </main>
+      <!-- Card Principal do Tradutor -->
+      <section class="translator-card">
+        <div class="lang-bar">
+          <div class="lang-picker" id="sourcePicker">
+            <button class="lang-btn" id="sourceBtn" type="button">
+              <span class="flag" id="sourceFlag">🇧🇷</span>
+              <span class="lang-info">
+                <small>De</small>
+                <span class="lang-name" id="sourceName">Português</span>
+              </span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <ul class="lang-menu" id="sourceMenu"></ul>
+          </div>
 
-  <footer class="footer">
-    <span>© 2026 LinguaFlow</span>
-    <span><i class="fas fa-shield-halved"></i> LGPD</span>
-    <span><i class="fas fa-bolt"></i> Resposta &lt; 1s</span>
-  </footer>
+          <button class="swap-btn" id="swapBtn" title="Inverter idiomas" type="button">
+            <i class="fas fa-arrows-rotate"></i>
+          </button>
 
+          <div class="lang-picker" id="targetPicker">
+            <button class="lang-btn" id="targetBtn" type="button">
+              <span class="flag" id="targetFlag">🇺🇸</span>
+              <span class="lang-info">
+                <small>Para</small>
+                <span class="lang-name" id="targetName">Inglês</span>
+              </span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <ul class="lang-menu" id="targetMenu"></ul>
+          </div>
+        </div>
+
+        <div class="translator-grid">
+          <!-- Caixa de Entrada -->
+          <div class="input-area">
+            <div class="box-head">
+              <span>Texto Original</span>
+              <div class="input-tools">
+                <button class="icon-btn" id="clearBtn" title="Limpar" type="button">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <textarea id="sourceText" maxlength="1000" placeholder="Digite qualquer palavra, frase ou fala da conversa...">Olá, como você está?</textarea>
+            <div class="box-footer">
+              <span class="counter"><span id="charCount">21</span> / 1000</span>
+            </div>
+          </div>
+
+          <!-- Caixa de Saída -->
+          <div class="output-area" id="outputArea">
+            <div class="box-head">
+              <span>Tradução Instantânea</span>
+              <div class="input-tools">
+                <button class="icon-btn" id="copyBtn" title="Copiar tradução" type="button">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+            </div>
+            <p id="translatedText">Hello, how are you?</p>
+          </div>
+        </div>
+
+        <div class="translator-actions">
+          <span class="hint">
+            <i class="fas fa-bolt"></i> Tradução automática ao digitar ou <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+          </span>
+          <button class="btn-primary" id="translateBtn" type="button">
+            <i class="fas fa-comments"></i> Registrar na conversa
+          </button>
+        </div>
+      </section>
+
+      <!-- Card de Histórico da Conversa (RF06) -->
+      <section class="table-card">
+        <div class="table-header">
+          <h2><i class="fas fa-history"></i> Conversa em Tempo Real</h2>
+          <button type="button" id="clearHistoryBtn" class="btn-limpar-historico">
+            <i class="fas fa-trash-alt"></i> Limpar conversa
+          </button>
+        </div>
+        <div class="conversation-list" id="conversationList">
+          <p class="empty-conv">As frases e respostas traduzidas aparecerão aqui.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
