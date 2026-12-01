@@ -1,4 +1,7 @@
+
+
 document.addEventListener('DOMContentLoaded', () => {
+  carregarProgresso();
   const tabela = document.getElementById('tabelaCorpo');
   const txtMinutos = document.getElementById('totalMinutos');
   const txtLicoes = document.getElementById('totalLicoes');
@@ -10,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // recupera usuario logado
   const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+    console.log("usuario logado--> ", usuarioLogado.id_usuario);
 
   if (!usuarioLogado || !usuarioLogado.id_usuario) {
     alert('Por favor, faça login para acessar seu progresso.');
@@ -19,12 +23,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // carregar dados do servidor
   async function carregarProgresso() {
+      console.log("entrou na função carregar progresso")
     try {
-      const res = await axios.get(`${API}/api/progresso/${usuarioLogado.id_usuario}`);
+      const res = await axios.get(`${API}/progresso/${usuarioLogado.id_usuario}`);
+      console.log("res: ", res);
+      console.log("return ", res.data )
       renderizar(res.data);
     } catch (err) {
       console.error(err);
-      tabela.innerHTML = `<tr><td colspan="5" style="text-align:center;">Falha ao carregar dados do servidor.</td></tr>`;
+      tabela.innerHTML = `<tr><td colspan="5" style="text-align:center;">Falha ao carregar dados do servidor.</td></tr>`; 
     }
   }
 
@@ -52,7 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
     dados.forEach((item) => {
       const min = Number(item.minutos_praticados || 0);
       const lic = Number(item.licoes_concluidas || 0);
-      const dataStr = item.data_registro ? item.data_registro.split('T')[0] : dataHoje;
+      const dataBruta = item.data_registro ? new Date(item.data_registro).toISOString() : dataHoje;
+      const dataStr = dataBruta.split('T')[0];
 
       totalMin += min;
       totalLic += lic;
