@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputTraducao = document.getElementById('traducao');
   const inputFrequencia = document.getElementById('frequenciaUso');
 
-  // elementos do RF03 (preferências de Leitura)
+  // Elementos do RF03 (Preferências de Leitura)
   const formPreferencias = document.getElementById('formPreferenciasLeitura');
   const selectEstilo = document.getElementById('estiloVocabulario');
   const inputFonte = document.getElementById('tamanhoFonte');
@@ -19,20 +19,38 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // buscar palavras salvas no banco
+  function aplicarEstiloNaTela(tamanhoPx) {
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent && tamanhoPx) {
+      mainContent.style.fontSize = `${tamanhoPx}px`;
+    }
+  }
+
+  // Busca palavras e preferências salvas na tabela vocabulario_recomendado
   async function carregarVocabulario() {
     try {
       const response = await axios.get(`${API_URL}/api/vocabulario/${usuarioLogado.id_usuario}`);
-      const dados = response.data;
+      const dados = response.data || [];
 
       renderizarTabela(dados);
+
+      // Se houver registros no banco, carrega o estilo e a fonte salvos no registro mais recente
+      if (dados.length > 0) {
+        const maisRecente = dados[0];
+        if (selectEstilo && maisRecente.estilo_vocabulario) {
+          selectEstilo.value = maisRecente.estilo_vocabulario;
+        }
+        if (inputFonte && maisRecente.tamanho_fonte) {
+          inputFonte.value = maisRecente.tamanho_fonte;
+        }
+        aplicarEstiloNaTela(maisRecente.tamanho_fonte);
+      }
     } catch (error) {
       console.error('Erro ao buscar dados:', error);
       tabelaCorpo.innerHTML = `<tr><td colspan="5" style="text-align:center;">Erro ao carregar os dados.</td></tr>`;
     }
   }
 
-  // carregar linhas na tabela
   function renderizarTabela(lista) {
     tabelaCorpo.innerHTML = '';
 
@@ -42,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     lista.forEach(item => {
-      // formata a data recebida do MySQL
       const dataFmt = new Date(item.data_ultima_ocorrencia).toLocaleDateString('pt-BR');
 
       const tr = document.createElement('tr');
@@ -65,20 +82,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // cadastrar nova preferência
+  // Salva nova palavra + estilo + tamanho da fonte na vocabulario_recomendado
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-  try {
-    await axios.post(`${API_URL}/api/vocabulario`, {
+    try {
+      await axios.post(`${API_URL}/api/vocabulario`, {
         id_usuario: usuarioLogado.id_usuario,
-        palavra_expressao: inputPalavra.value,
-        traducao: inputTraducao.value,
-        frequencia_uso: parseInt(inputFrequencia.value, 10) || 1
+        palavra_expressao: inputPalavra.value.trim(),
+        traducao: inputTraducao.value.trim(),
+        frequencia_uso: parseInt(inputFrequencia.value, 10) || 1,
+        estilo_vocabulario: selectEstilo ? selectEstilo.value : 'simples',
+        tamanho_fonte: inputFonte ? parseInt(inputFonte.value, 10) : 16
       });
 
-    // Recarrega os registros e atualiza a tabela na tela
-    form.reset();
+      form.reset();
       inputFrequencia.value = 1;
       carregarVocabulario();
     } catch (error) {
@@ -87,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // excluir preferência
+  // Exclui palavra da vocabulario_recomendado
   async function excluirRegistro(id_recomendacao) {
     if (!confirm('Deseja realmente apagar esta palavra?')) return;
 
@@ -100,33 +118,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // carregar preferências de leitura (RF03)
-  function carregarPreferenciasLeitura() {
-    const configs = JSON.parse(localStorage.getItem('preferenciasLeitura')) || {
-      estilo: 'simples',
-      fonte: 16
-    };
-
-    if (selectEstilo) selectEstilo.value = configs.estilo;
-    if (inputFonte) inputFonte.value = configs.fonte;
-  }
-
-  // salvar as preferências de leitura (RF03)
+  // Atualiza estilo_vocabulario e tamanho_fonte na vocabulario_recomendado
   if (formPreferencias) {
-    formPreferencias.addEventListener('submit', (e) => {
+    formPreferencias.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const preferencias = {
-        estilo: selectEstilo.value,
-        fonte: parseInt(inputFonte.value, 10)
-      };
+      const estilo_vocabulario = selectEstilo.value;
+      const tamanho_fonte = parseInt(inputFonte.value, 10) || 16;
 
-      localStorage.setItem('preferenciasLeitura', JSON.stringify(preferencias));
-      alert('✅ Preferências de leitura atualizadas com sucesso!');
+      try {
+        await axios.put(`${API_URL}/api/vocabulario/preferencias/${usuarioLogado.id_usuario}`, {
+          estilo_vocabulario,
+          tamanho_fonte
+        });
+
+        aplicarEstiloNaTela(tamanho_fonte);
+        localStorage.setItem('preferenciasLeitura', JSON.stringify({
+          estilo: estilo_vocabulario,
+          fonte: tamanho_fonte
+        }));
+
+        alert('✅ Preferências de leitura salvas na tabela vocabulario_recomendado!');
+      } catch (error) {
+        console.error('Erro ao atualizar preferências:', error);
+        alert('Erro ao salvar preferências no banco de dados.');
+      }
     });
   }
 
-  // inicializacao
-  carregarPreferenciasLeitura();
+  // Inicialização
   carregarVocabulario();
 });
