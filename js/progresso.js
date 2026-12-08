@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // carregar dados do servidor
   async function carregarProgresso() {
     try {
-      const res = await axios.get(`${API}/progresso/${usuarioLogado.id_usuario}`);
+      const res = await axios.get(`${API}/api/progresso/${usuarioLogado.id_usuario}`);
       renderizar(res.data);
     } catch (err) {
       console.error(err);

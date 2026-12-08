@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ===== 2. Busca progresso real do MySQL para os cards da Home =====
   try {
-    const res = await axios.get(`${API}/progresso/${usuarioLogado.id_usuario}`);
+    const res = await axios.get(`${API}/api/progresso/${usuarioLogado.id_usuario}`);
     const dados = res.data || [];
 
     let totalMin = 0;
