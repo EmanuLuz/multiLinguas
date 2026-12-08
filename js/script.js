@@ -184,12 +184,9 @@
       '&tl=' + targetLang.code +
       '&dt=t&q=' + encodeURIComponent(text);
 
-    fetch(url, { signal: currentAbortController.signal })
+    axios.get(url, { signal: currentAbortController.signal })
       .then(function (response) {
-        if (!response.ok) throw new Error('Falha na API');
-        return response.json();
-      })
-      .then(function (data) {
+        const data = response.data;
         let result = '';
         if (data && data[0]) {
           for (let i = 0; i < data[0].length; i++) {
@@ -212,7 +209,7 @@
         }
       })
       .catch(function (err) {
-        if (err.name === 'AbortError') return;
+        if (axios.isCancel(err) || err.name === 'CanceledError' || err.name === 'AbortError') return;
         console.error(err);
         translated.textContent = '⚠️ Não foi possível traduzir. Verifique sua conexão.';
         outputArea.style.opacity = '1';
@@ -272,9 +269,8 @@
     if (!user || !user.id_usuario) return;
 
     try {
-      const resp = await fetch(`${API_URL}/api/traducoes/${user.id_usuario}`);
-      if (!resp.ok) return;
-      const lista = await resp.json();
+      const resp = await axios.get(`${API_URL}/api/traducoes/${user.id_usuario}`);
+      const lista = resp.data;
 
       if (lista && lista.length > 0) {
         conversationList.innerHTML = '';
@@ -307,25 +303,17 @@
     }
 
     try {
-      const resp = await fetch(`${API_URL}/api/traducoes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id_usuario: user.id_usuario,
-          idioma_origem: origemLabel,
-          idioma_destino: destinoLabel,
-          texto_original: original,
-          texto_traduzido: traduzido
-        })
+      await axios.post(`${API_URL}/api/traducoes`, {
+        id_usuario: user.id_usuario,
+        idioma_origem: origemLabel,
+        idioma_destino: destinoLabel,
+        texto_original: original,
+        texto_traduzido: traduzido
       });
-
-      if (!resp.ok) {
-        const erro = await resp.json();
-        console.error('Erro ao salvar no MySQL:', erro);
-        alert('Erro ao salvar no MySQL: ' + (erro.message || erro.erro));
-      }
     } catch (err) {
-      console.error('Erro de conexão com o servidor Node:', err);
+      const erro = err.response ? err.response.data : {};
+      console.error('Erro ao salvar no MySQL:', err);
+      alert('Erro ao salvar no MySQL: ' + (erro.message || erro.erro || 'Erro de conexão'));
     }
   }
 
@@ -337,9 +325,7 @@
       const user = JSON.parse(localStorage.getItem('usuarioLogado'));
       if (user && user.id_usuario) {
         try {
-          await fetch(`${API_URL}/api/traducoes/usuario/${user.id_usuario}`, {
-            method: 'DELETE'
-          });
+          await axios.delete(`${API_URL}/api/traducoes/usuario/${user.id_usuario}`);
         } catch (err) {
           console.error('Erro ao limpar histórico no MySQL:', err);
         }

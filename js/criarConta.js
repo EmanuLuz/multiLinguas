@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // define faixa etaria
-  dataNasc.addEventListener('change', () => {
+  function atualizarFaixaEtaria() {
     if (!dataNasc.value) return;
     const idade = calcularIdade(dataNasc.value);
 
@@ -47,7 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
       faixa.value = 'Idade mínima: 8 anos';
       faixa.dataset.value = '';
     }
-  });
+  }
+  dataNasc.addEventListener('change', atualizarFaixaEtaria);
+  dataNasc.addEventListener('input', atualizarFaixaEtaria);
 
   // mostrar / ocultar senha
   document.querySelectorAll('.toggle-password').forEach(b => {
